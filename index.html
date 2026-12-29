@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linda Harb, Web Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  /* Cream paper, navy for the bands and anything clickable.
+     Screenshots sit on a white mat so a cream site never melts into the page.
+     Layout: a numbered work index on the front, each project its own page. */
+  :root {
+    --paper:   #F6F2E8;
+    --olive:   #1C3557;
+    --on-olive:    #F3F1E7;
+    --on-olive-2:  #A9BAD2;
+    --white:   #FFFFFF;
+    --ink:     #232A38;
+    --slate:   #6A6A66;
+    --rule:    #DED7C4;
+    --rule-2:  #E9E3D4;
+    --blue:    #1C3557;
+    --blue-dk: #122540;
+
+    --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    --read:    'Source Serif 4', Georgia, serif;
+
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--display); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--blue); }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .wrap { width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 28px; }
+  @media (max-width: 560px) { .wrap { padding: 0 18px; } }
+
+  /* ---------- masthead ---------- */
+  .top { border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .menu a.cta {
+    background: var(--olive); color: #FBFAF4; text-decoration: none;
+    font-size: 13.5px; font-weight: 500; padding: 8px 15px; border-radius: 4px;
+    border-bottom: 0; transition: background .18s, transform .18s;
+  }
+  .menu a.cta:hover { background: #27456E; color: #FFFFFF; transform: translateY(-1px); }
+
+  .band { background: var(--olive); color: var(--on-olive); }
+  .band .wrap { padding-top: 62px; padding-bottom: 54px; }
+  .band h1, .band h2 { color: var(--on-olive); }
+  .band .trade { color: var(--on-olive-2); margin-bottom: 22px; }
+  .band .intro { color: #E6E4D6; }
+  .band .back { color: var(--on-olive-2); }
+  .band .back:hover { color: var(--on-olive); }
+  .band .meta { color: var(--on-olive-2); margin-bottom: 0; }
+  .band .meta b { color: var(--on-olive); }
+  .body { padding-top: 54px; }
+  .top .wrap {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 20px; padding-top: 22px; padding-bottom: 20px;
+  }
+  .mark {
+    font-weight: 700; font-size: 17px; letter-spacing: 0.1em;
+    color: var(--ink); text-decoration: none;
+  }
+  .mark span { color: var(--blue); }
+  .menu { display: flex; gap: 24px; }
+  .menu a {
+    font-size: 14px; font-weight: 500; color: var(--slate);
+    text-decoration: none; padding-bottom: 2px; border-bottom: 1.5px solid transparent;
+    transition: color .18s, border-color .18s;
+  }
+  .menu a:hover { color: var(--ink); border-bottom-color: var(--rule); }
+  .menu a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--blue); }
+
+  /* ---------- routing + entrance ---------- */
+  .page { display: none; }
+  .page.on { display: block; padding: 0 0 86px; }
+  .band { position: relative; overflow: hidden; }
+  .band > .wrap { position: relative; z-index: 2; }
+  .band::before {
+    content: ""; position: absolute; inset: 0; background: var(--paper);
+    transform-origin: right; z-index: 1;
+  }
+  .page.on .band::before { animation: wipe .52s cubic-bezier(.76,0,.24,1) both; }
+  .page.on .band > .wrap > * { animation: rise .42s cubic-bezier(.22,.7,.3,1) both; }
+  .page.on .band > .wrap > *:nth-child(1) { animation-delay: .24s; }
+  .page.on .band > .wrap > *:nth-child(2) { animation-delay: .30s; }
+  .page.on .band > .wrap > *:nth-child(3) { animation-delay: .36s; }
+  .page.on .band > .wrap > *:nth-child(n+4) { animation-delay: .42s; }
+
+  .page.on > .wrap > * { animation: rise .42s cubic-bezier(.22,.7,.3,1) both; }
+  .page.on > .wrap > *:nth-child(1) { animation-delay: .34s; }
+  .page.on > .wrap > *:nth-child(2) { animation-delay: .41s; }
+  .page.on > .wrap > *:nth-child(3) { animation-delay: .48s; }
+  .page.on > .wrap > *:nth-child(4) { animation-delay: .55s; }
+  .page.on > .wrap > *:nth-child(5) { animation-delay: .62s; }
+  .page.on > .wrap > *:nth-child(n+6) { animation-delay: .68s; }
+
+  @keyframes wipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .page.on .band::before, .page.on .band > .wrap > *, .page.on > .wrap > * { animation: none !important; }
+    .band::before { display: none; }
+  }
+
+  /* ---------- opening ---------- */
+  h1 {
+    font-weight: 700; font-size: clamp(40px, 7vw, 64px); line-height: 1.02;
+    letter-spacing: -0.035em; margin: 0 0 10px;
+  }
+  .trade { font-size: clamp(17px, 2.3vw, 21px); font-weight: 500; color: var(--blue); margin: 0 0 26px; }
+  .intro {
+    font-family: var(--read); font-size: 19px; line-height: 1.6;
+    max-width: 56ch; margin: 0 0 10px; color: #1B2129;
+  }
+  .intro + .intro { margin-bottom: 0; }
+  .opening { padding-bottom: 46px; }
+
+  /* ---------- work index ---------- */
+  .index-label {
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--olive); padding-bottom: 12px; border-bottom: 2px solid var(--olive); margin: 0;
+  }
+  .row {
+    transition: background .15s;
+    display: grid; grid-template-columns: 46px 1fr auto; gap: 20px; align-items: baseline;
+    padding: 22px 0 24px; border-bottom: 1px solid var(--rule);
+    text-decoration: none; color: inherit;
+  }
+  .row:hover .row-name { color: var(--blue); }
+  .row:hover .row-go { color: var(--olive); transform: translateX(3px); }
+  .row:hover { background: #EFEADC; }
+  .row-num { font-size: 13px; font-weight: 600; color: var(--olive); font-variant-numeric: tabular-nums; }
+  .row-name {
+    font-size: clamp(22px, 3.2vw, 29px); font-weight: 600; letter-spacing: -0.02em;
+    margin: 0 0 6px; transition: color .18s, transform .18s; line-height: 1.15;
+    display: inline-block;
+  }
+  .row:hover .row-name { transform: translateX(4px); }
+  .row-desc { font-family: var(--read); font-size: 16px; color: var(--slate); margin: 0; max-width: 54ch; }
+  .row-go { font-size: 20px; color: var(--rule); transition: color .15s, transform .15s; }
+  .row-kind { font-size: 13px; color: var(--slate); white-space: nowrap; }
+  @media (max-width: 620px) {
+    .row { grid-template-columns: 34px 1fr; gap: 14px; }
+    .row-go, .row-kind { display: none; }
+  }
+
+  /* ---------- project page ---------- */
+  .back { font-size: 14px; font-weight: 500; color: var(--slate); text-decoration: none; display: inline-block; margin-bottom: 30px; }
+  .back:hover { color: var(--blue); }
+  h2 { font-weight: 700; font-size: clamp(31px, 5vw, 46px); letter-spacing: -0.03em; margin: 0 0 10px; line-height: 1.06; }
+  .meta { font-size: 15px; color: var(--slate); margin: 0 0 34px; }
+  .meta b { color: var(--ink); font-weight: 500; }
+
+  figure {
+    margin: 0 0 14px; background: var(--white);
+    border: 1px solid var(--rule); padding: 12px;
+  }
+  figure { transition: border-color .2s; }
+  figure:hover { border-color: var(--olive); }
+  figure img { width: 100%; display: block; }
+  @media (max-width: 560px) { figure { padding: 7px; } }
+  figcaption { font-size: 13px; color: var(--slate); margin-top: 10px; }
+  .plates { margin-top: 42px; display: grid; gap: 26px; }
+
+  .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 54px; margin-top: 42px; align-items: start; }
+  @media (max-width: 820px) { .split { grid-template-columns: 1fr; gap: 34px; } }
+  .split p { font-family: var(--read); font-size: 18px; line-height: 1.62; margin: 0 0 16px; }
+  .split p.quiet { color: var(--slate); }
+
+  .label {
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--olive); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--olive);
+  }
+  .built { list-style: none; margin: 0 0 30px; padding: 0; }
+  .built li { font-size: 15.5px; padding: 11px 0; border-bottom: 1px solid var(--rule-2); color: #27303B; }
+  .built li b { font-weight: 600; color: var(--ink); }
+  .stack { font-size: 15.5px; color: var(--slate); margin: 0 0 26px; }
+
+  .visit {
+    display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
+    font-size: 15px; font-weight: 500; padding: 12px 22px; border-radius: 4px;
+  }
+  .visit { transition: background .18s, transform .18s; }
+  .visit:hover { background: var(--blue-dk); transform: translateY(-1px); }
+
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 62px; padding-top: 22px; border-top: 1px solid var(--ink); }
+  .pager .all {
+    font-size: 14px; font-weight: 500; color: var(--blue); text-decoration: none;
+    border: 1px solid var(--rule); padding: 9px 18px; border-radius: 4px;
+    transition: border-color .18s, background .18s;
+  }
+  .pager .all:hover { border-color: var(--blue); background: #EFEADC; }
+  @media (max-width: 620px) { .pager { flex-direction: column; align-items: stretch; text-align: center; } }
+  .pager a { font-size: 14px; text-decoration: none; color: var(--slate); }
+  .pager a b { display: block; font-size: 19px; font-weight: 600; color: var(--ink); margin-top: 3px; letter-spacing: -0.02em; }
+  .pager a:hover b { color: var(--blue); }
+
+  /* ---------- about ---------- */
+  .about { display: grid; grid-template-columns: 1.2fr 1fr; gap: 54px; align-items: start; }
+  @media (max-width: 820px) { .about { grid-template-columns: 1fr; gap: 34px; } }
+  .about p { font-family: var(--read); font-size: 18px; line-height: 1.62; margin: 0 0 16px; }
+  .about p.quiet { color: var(--slate); }
+  .block { margin-bottom: 34px; }
+  .block .line { padding: 12px 0; border-bottom: 1px solid var(--rule-2); }
+  .block .line b { display: block; font-size: 15.5px; font-weight: 600; }
+  .block .line span { display: block; font-size: 14.5px; color: var(--slate); margin-top: 2px; }
+
+  .skills { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  @media (max-width: 820px) { .skills { grid-template-columns: 1fr 1fr; gap: 26px; } }
+  @media (max-width: 480px) { .skills { grid-template-columns: 1fr; } }
+  .skills ul { list-style: none; margin: 0; padding: 0; }
+  .skills li { font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--rule-2); color: #27303B; }
+
+  /* ---------- contact ---------- */
+  .reach { margin-top: 30px; }
+  .reach .line { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .reach .line span { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--olive); }
+  .reach .line a, .reach .line em { font-size: 19px; font-style: normal; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .reach .line a:hover { border-bottom-color: var(--blue); color: var(--blue); }
+
+  footer { background: var(--olive); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 26px; padding-bottom: 30px; font-size: 13.5px; color: var(--on-olive-2); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#home">LH<span>.</span></a>
+    <nav class="menu">
+      <a href="#home" data-nav="work">Work</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+      <a class="cta" href="#contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== HOME / WORK INDEX ===== -->
+<article class="page" id="home">
+  <div class="band">
+    <div class="wrap">
+      <h1>Linda Harb</h1>
+      <p class="trade">Web developer and designer</p>
+      <p class="intro">I build complete websites: the interface people use, the database behind it, and the shop or booking system in between.</p>
+      <p class="intro">A selection of recent work below. Each one taken from the first conversation through design, build and deployment. Available for freelance work.</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <p class="index-label">Selected work</p>
+
+    <a class="row" href="#measap">
+      <span class="row-num">01</span>
+      <span>
+        <span class="row-name">ME ASAP</span>
+        <p class="row-desc">A corporate site for a Dubai repatriation company, hand-coded from scratch to explain a difficult process and put a 24/7 team one tap away.</p>
+      </span>
+      <span class="row-kind">HTML, CSS, JavaScript &nbsp;<span class="row-go">→</span></span>
+    </a>
+
+    <a class="row" href="#cristallo">
+      <span class="row-num">02</span>
+      <span>
+        <span class="row-name">Cristallo</span>
+        <p class="row-desc">A handmade beaded bag label with no website. Built on Shopify, turning a set of product photographs into a storefront that takes orders.</p>
+      </span>
+      <span class="row-kind">Shopify &nbsp;<span class="row-go">→</span></span>
+    </a>
+
+    <a class="row" href="#katya">
+      <span class="row-num">03</span>
+      <span>
+        <span class="row-name">Katya Cosmetics</span>
+        <p class="row-desc">A shop and the back office to run it, coded from scratch: storefront, database behind it, and a custom admin dashboard.</p>
+      </span>
+      <span class="row-kind">PHP and MySQL &nbsp;<span class="row-go">→</span></span>
+    </a>
+
+    <a class="row" href="#secret-doors">
+      <span class="row-num">04</span>
+      <span>
+        <span class="row-name">Secret Doors</span>
+        <p class="row-desc">A travel booking platform for overlooked destinations, coded from scratch with flights, stays, cars, an interactive map and a chatbot.</p>
+      </span>
+      <span class="row-kind">PHP and MySQL &nbsp;<span class="row-go">→</span></span>
+    </a>
+  </div>
+</article>
+
+<!-- ===== ME ASAP ===== -->
+<article class="page" id="measap">
+  <div class="band">
+    <div class="wrap">
+      <a class="back" href="#home">← Work</a>
+      <h2>ME ASAP</h2>
+      <p class="meta"><b>Corporate website</b> &nbsp;·&nbsp; Dubai, UAE &nbsp;·&nbsp; coded from scratch in HTML, CSS and JavaScript</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <figure>
+      <img src="assets/measap-hero.jpg" alt="ME ASAP homepage: a dark hero reading Assistance Services for Mortal Remains Repatriation, with Quick, Efficient and Fair cards below.">
+    </figure>
+    <div class="split">
+      <div>
+        <p>ME ASAP arranges the international repatriation of mortal remains. People arrive at this site in a week they will remember for the rest of their lives, often from another country, needing to understand a legal process they have never faced and to reach somebody immediately.</p>
+        <p class="quiet">The site does two things: explain the procedure plainly, and never leave the visitor more than one tap from a human.</p>
+        <p class="stack"><b>Built with</b> HTML, CSS, JavaScript, Netlify, Calendly, Google Maps</p>
+        <a class="visit" href="https://measap.netlify.app/">View the build</a>
+      </div>
+      <div>
+        <p class="label">What it does</p>
+        <ul class="built">
+          <li><b>Five protocol sections</b> with a jump-to menu: repatriation, cremation and urn transfer, burial, flight booking, shipping belongings</li>
+          <li><b>A five-phase timeline</b> walking through the paperwork from first call to arrival</li>
+          <li><b>A searchable country directory</b> over the partner-network map, so a family can confirm coverage before enquiring</li>
+          <li><b>Four ways to make contact</b>: Calendly scheduling, WhatsApp, click-to-call, embedded map</li>
+          <li>Animated counters, an expandable FAQ, a blog and policy modals</li>
+        </ul>
+      </div>
+    </div>
+    <div class="plates">
+      <figure>
+        <img src="assets/measap-network.jpg" alt="Area of Service page showing a world map of partner routes above a searchable list of covered countries.">
+        <figcaption>Area of service: the partner-network map above a searchable directory of covered countries.</figcaption>
+      </figure>
+    </div>
+    <div class="pager">
+      <span></span>
+      <a class="all" href="#home">↑ All projects</a>
+      <a href="#cristallo">Next<b>Cristallo →</b></a>
+    </div>
+  </div>
+</article>
+
+<!-- ===== CRISTALLO ===== -->
+<article class="page" id="cristallo">
+  <div class="band">
+    <div class="wrap">
+      <a class="back" href="#home">← Work</a>
+      <h2>Cristallo</h2>
+      <p class="meta"><b>Shopify storefront</b> &nbsp;·&nbsp; Lebanon &nbsp;·&nbsp; built on Shopify, theme customised to the brand</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <figure>
+      <img src="assets/cristallo-hero.jpg" alt="Cristallo homepage with a Crafted to Shine hero over a handmade beaded bag.">
+    </figure>
+    <div class="split">
+      <div>
+        <p>Cristallo makes beaded bags by hand, one bead at a time. The brand had no website at all, only a set of product photographs. The work was building her one: a store customers can actually order from.</p>
+        <p class="quiet">Everything had to stay in the brand's register: warm neutrals, editorial photography, nothing that looked like a stock theme.</p>
+        <p class="stack"><b>Built with</b> Shopify, theme customisation, e-commerce UX, brand styling</p>
+      </div>
+      <div>
+        <p class="label">What it does</p>
+        <ul class="built">
+          <li><b>Theme customised to the brand</b>: typography, a warm neutral palette and editorial photography across every page</li>
+          <li><b>Collections</b> for handbags, keychains and cross bags, with price and availability filters, sorting and sold-out states</li>
+          <li><b>Checkout</b> configured for cash on delivery, with a worldwide-shipping bar</li>
+          <li>Contact form, About page, Instagram and TikTok, WhatsApp chat for direct orders</li>
+        </ul>
+      </div>
+    </div>
+    <div class="plates">
+      <figure>
+        <img src="assets/cristallo-catalog.jpg" alt="Cristallo Handbags collection page with availability and price filters, four bags with prices.">
+        <figcaption>The Handbags collection, with availability and price filters.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/cristallo-product.jpg" alt="Midnight Crystal Clutch product page with quantity selector, Add to cart and Buy it now.">
+        <figcaption>A product page, with quantity, add to cart and buy now.</figcaption>
+      </figure>
+    </div>
+    <div class="pager">
+      <a href="#measap">Previous<b>← ME ASAP</b></a>
+      <a class="all" href="#home">↑ All projects</a>
+      <a href="#katya">Next<b>Katya Cosmetics →</b></a>
+    </div>
+  </div>
+</article>
+
+<!-- ===== KATYA ===== -->
+<article class="page" id="katya">
+  <div class="band">
+    <div class="wrap">
+      <a class="back" href="#home">← Work</a>
+      <h2>Katya Cosmetics</h2>
+      <p class="meta"><b>E-commerce site and admin dashboard</b> &nbsp;·&nbsp; coded from scratch in PHP and MySQL</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <figure>
+      <img src="assets/katya-hero.jpg" alt="Katya Cosmetics homepage: a pink hero reading Reveal Your Natural Glow beside product jars.">
+    </figure>
+    <div class="split">
+      <div>
+        <p>A small cosmetics business needed a shop, but also a way to run it without calling a developer every time a price changed. So this came in two halves: the storefront customers see, and the back office the owner works in.</p>
+        <p class="quiet">Both halves share one brand system, so the admin screens feel like part of the same product rather than a tool bolted on.</p>
+        <p class="stack"><b>Built with</b> PHP, MySQL, JavaScript, XAMPP</p>
+      </div>
+      <div>
+        <p class="label">What it does</p>
+        <ul class="built">
+          <li><b>Storefront</b>: homepage, filterable catalogue, wishlist, cart and a validated checkout that calculates delivery</li>
+          <li><b>Back end in PHP and MySQL</b>, handling products, orders and customer records</li>
+          <li><b>Admin portal from scratch</b>: secure login, an executive summary of revenue, stock and pending orders, catalogue management</li>
+          <li><b>Product entry</b> with drag-and-drop image upload, ingredient and ritual fields, pricing and inventory</li>
+        </ul>
+      </div>
+    </div>
+    <div class="plates">
+      <figure>
+        <img src="assets/katya-collection.jpg" alt="Discover Our Collection page showing three skincare products in a card grid.">
+        <figcaption>The collection page customers browse.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/katya-admin.jpg" alt="Katya admin dashboard showing an executive summary of revenue, stock and pending orders.">
+        <figcaption>The admin portal: revenue, stock and pending orders at a glance.</figcaption>
+      </figure>
+    </div>
+    <div class="pager">
+      <a href="#cristallo">Previous<b>← Cristallo</b></a>
+      <a class="all" href="#home">↑ All projects</a>
+      <a href="#secret-doors">Next<b>Secret Doors →</b></a>
+    </div>
+  </div>
+</article>
+
+<!-- ===== SECRET DOORS ===== -->
+<article class="page" id="secret-doors">
+  <div class="band">
+    <div class="wrap">
+      <a class="back" href="#home">← Work</a>
+      <h2>Secret Doors</h2>
+      <p class="meta"><b>Travel booking platform</b> &nbsp;·&nbsp; coded from scratch in PHP and MySQL</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <figure>
+      <img src="assets/secretdoors-hero.jpg" alt="Secret Doors homepage: The World Behind the Door over a sunset beach, with Start Exploring and View Flights buttons.">
+    </figure>
+    <div class="split">
+      <div>
+        <p>A booking platform built around places most travel sites bury: Berat, Wadi Musa, Fujairah. The brief was a full travel product rather than a demo, so it had to handle flights, stays, cars and experiences together, with real pricing.</p>
+        <p class="quiet">Built as a final-year university project with one collaborator, and deployed so the whole thing can be clicked through rather than described.</p>
+        <p class="stack"><b>Built with</b> HTML, CSS, JavaScript, PHP, MySQL, AI chatbot</p>
+        <a class="visit" href="https://secretdoorsproject.netlify.app/">View the build</a>
+      </div>
+      <div>
+        <p class="label">What it does</p>
+        <ul class="built">
+          <li><b>Four booking flows</b>: flight search, hotels and villas, car rental, curated experiences</li>
+          <li><b>The Secret Map</b>, an interactive world map with clustered pins, for browsing by place instead of by search box</li>
+          <li><b>An AI chatbot</b> trained on the platform's own content</li>
+          <li>Saved favourites, multi-currency pricing, seasonal deals, accounts, refund policies and a feedback form</li>
+        </ul>
+      </div>
+    </div>
+    <div class="plates">
+      <figure>
+        <img src="assets/secretdoors-deals.jpg" alt="Secret Doors deal cards for Berat in Albania, Wadi Musa in Jordan and Fujairah in the UAE, each with flight and stay pricing.">
+        <figcaption>Curated deals, priced per person with flight and stay broken out.</figcaption>
+      </figure>
+    </div>
+    <div class="pager">
+      <a href="#katya">Previous<b>← Katya Cosmetics</b></a>
+      <a class="all" href="#home">↑ All projects</a>
+      <a href="#contact">Work together<b>Get in touch →</b></a>
+    </div>
+  </div>
+</article>
+
+<!-- ===== ABOUT ===== -->
+<article class="page" id="about">
+  <div class="band">
+    <div class="wrap"><h2>About</h2></div>
+  </div>
+  <div class="wrap body">
+    <div class="about">
+      <div>
+        <p>I am a freelance web developer and designer. I work remotely, with clients wherever they are.</p>
+        <p class="quiet">My background is in Management Information Systems, which sits between the business side and the technical one, and that is more or less how I work. I am as interested in why a page exists and who is arriving at it as in how it is built. ME ASAP is the clearest example: the hard part was not the code, it was working out what a grieving family needs to see first.</p>
+        <p class="quiet">Because I build alone, I handle the whole thing: the conversation about what is needed, the design, the front end, the database behind it, the testing and the deployment. Clients get one person to talk to, from the first sketch to the live site.</p>
+        <p class="quiet">I am currently taking on new projects, small business sites and online shops especially.</p>
+      </div>
+      <div>
+        <div class="block">
+          <p class="label">Education</p>
+          <div class="line">
+            <b>BSc, Management Information Systems</b>
+            <span>Islamic University of Lebanon</span>
+            <span>Web programming, object-oriented programming, visual programming, mobile application development, database management</span>
+          </div>
+          <div class="line">
+            <b>Lebanese Baccalaureate, Sociology &amp; Economics</b>
+            <span>Collège Notre Dame de l'Annonciation</span>
+            <span>Mention Très Bien</span>
+          </div>
+        </div>
+        <div class="block">
+          <p class="label">Languages</p>
+          <div class="line"><b>Arabic</b><span>Native</span></div>
+          <div class="line"><b>English</b><span>B2</span></div>
+          <div class="line"><b>French</b><span>B2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skills">
+      <div>
+        <p class="label">Front end</p>
+        <ul><li>HTML5 and CSS3</li><li>JavaScript</li><li>Responsive, mobile-first</li><li>Cross-browser testing</li><li>Maps and animation</li></ul>
+      </div>
+      <div>
+        <p class="label">Back end</p>
+        <ul><li>PHP</li><li>MySQL, phpMyAdmin</li><li>XAMPP and Apache</li><li>Object-oriented programming</li><li>Admin dashboards</li></ul>
+      </div>
+      <div>
+        <p class="label">Platforms</p>
+        <ul><li>Shopify</li><li>Netlify</li><li>Calendly</li><li>Google Maps</li><li>AI chatbot integration</li></ul>
+      </div>
+      <div>
+        <p class="label">Design</p>
+        <ul><li>Wireframing and user flows</li><li>Logo design</li><li>Brand identity</li><li>Typography and colour</li><li>E-commerce UX</li></ul>
+      </div>
+      <div>
+        <p class="label">E-commerce</p>
+        <ul><li>Catalogue and collections</li><li>Cart and wishlist</li><li>Checkout and validation</li><li>Delivery and payment</li><li>Stock and orders</li></ul>
+      </div>
+      <div>
+        <p class="label">With clients</p>
+        <ul><li>Requirements gathering</li><li>Design direction</li><li>Build and testing</li><li>Deployment and handover</li><li>Arabic, English, French</li></ul>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- ===== CONTACT ===== -->
+<article class="page" id="contact">
+  <div class="band">
+    <div class="wrap">
+      <h2>Have a site that needs building?</h2>
+      <p class="intro" style="margin-bottom:0">Tell me what the business does and who you want to reach. I will tell you what it would take.</p>
+    </div>
+  </div>
+  <div class="wrap body">
+    <div class="reach">
+      <div class="line"><span>Email</span><a href="mailto:Linda.harb05@icloud.com">Linda.harb05@icloud.com</a></div>
+      <div class="line"><span>LinkedIn</span><a href="https://www.linkedin.com/in/linda-harb/">linkedin.com/in/linda-harb</a></div>
+      <div class="line"><span>Based in</span><em>Lebanon, working remotely with clients anywhere</em></div>
+    </div>
+  </div>
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Linda Harb</span>
+    <span>Web developer and designer</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var ids = pages.map(function (p) { return p.id; });
+  var links = Array.prototype.slice.call(document.querySelectorAll('.menu a'));
+  var owner = {
+    home: 'work', measap: 'work', cristallo: 'work', katya: 'work', 'secret-doors': 'work',
+    about: 'about', contact: 'contact'
+  };
+
+  function show(id) {
+    if (ids.indexOf(id) === -1) { id = 'home'; }
+    pages.forEach(function (p) {
+      if (p.id === id) { p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
+      else { p.classList.remove('on'); }
+    });
+    links.forEach(function (a) {
+      if (a.getAttribute('data-nav') === owner[id]) { a.setAttribute('aria-current', 'page'); }
+      else { a.removeAttribute('aria-current'); }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function current() { return (location.hash || '').replace(/^#/, '') || 'home'; }
+  window.addEventListener('hashchange', function () { show(current()); });
+  show(current());
+})();
+</script>
+
+</body>
+</html>
